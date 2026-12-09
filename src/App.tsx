@@ -36,7 +36,18 @@ const MAX_RECENT_URLS = 5;
 function getRecentUrls(): RecentUrl[] {
   try {
     const stored = localStorage.getItem(RECENT_URLS_KEY);
-    return stored ? JSON.parse(stored) : [];
+    if (!stored) return [];
+    const parsed: unknown = JSON.parse(stored);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is RecentUrl =>
+      item !== null &&
+      typeof item === 'object' &&
+      typeof item.input === 'string' &&
+      typeof item.output === 'string' &&
+      ['Instagram', 'Reddit', 'TikTok'].includes(item.platform) &&
+      typeof item.timestamp === 'number' &&
+      (() => { try { new URL(item.output); return true; } catch { return false; } })()
+    ).slice(0, MAX_RECENT_URLS);
   } catch {
     return [];
   }
@@ -57,7 +68,8 @@ function saveRecentUrl(item: RecentUrl): void {
 
 function isShortLink(url: URL): boolean {
   const hostname = url.hostname.toLowerCase();
-  return hostname === 'vm.tiktok.com' || hostname === 'vt.tiktok.com' || hostname === 'redd.it';
+  return ['vm.tiktok.com', 'vt.tiktok.com', 'redd.it', 'www.redd.it'].includes(hostname) ||
+    (['tiktok.com', 'www.tiktok.com'].includes(hostname) && /^\/t\//.test(url.pathname));
 }
 
 function cleanTrackingParams(url: URL): { cleanedUrl: URL; trackersRemoved: number } {
