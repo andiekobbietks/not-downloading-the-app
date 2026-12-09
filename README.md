@@ -19,7 +19,7 @@ Social media platforms increasingly force users to download their apps to view c
 
 ## Try It Out
 
-Visit [not-installing-that.com](https://not-installing-that.com) (or wherever this is deployed) and paste any Instagram, Reddit, or TikTok link.
+Visit [not-installing-that.com](https://notinstallingthat.com) () and paste any Instagram, Reddit, or TikTok link.
 
 ## iOS Shortcut
 
@@ -111,10 +111,10 @@ User Input → Frontend (React)
 This is an open-source project and contributions are welcome!
 
 ### Found a Bug?
-[Report it on GitHub Issues](https://github.com/deonna/not-downloading-the-app/issues)
+[Report it on GitHub Issues](https://github.com/andiekobbietks/not-downloading-the-app/issues)
 
 ### Want to Add a Platform?
-[Request it here](https://github.com/deonna/not-downloading-the-app/issues/new) or submit a pull request!
+[Request it here](https://github.com/andiekobbietks/not-downloading-the-app/issues/new) or submit a pull request!
 
 ### How to Contribute
 1. Fork the repository
@@ -126,7 +126,7 @@ This is an open-source project and contributions are welcome!
 ## Feedback & Support
 
 - **Questions?** Check out the [FAQ page](https://not-installing-that.com/faq) or open an issue
-- **Feature requests?** [Let us know](https://github.com/deonna/not-downloading-the-app/issues/new)
+- **Feature requests?** [Let us know](https://github.com/andiekobbietks/not-downloading-the-app/issues/new)
 - **Found this useful?** Star the repo on GitHub!
 
 ## License
