@@ -56,7 +56,7 @@ This project showcases a modern, privacy-focused web architecture:
 - **Local storage only**: Recent links are stored in your browser's localStorage
 - **No tracking**: Zero analytics, cookies, or user tracking
 - **No data collection**: We don't store, log, or analyze your links
-- **Secure edge functions**: Short link expansion uses whitelisted domains only
+- **Secure edge functions**: Short-link expansion accepts a restricted set of short-link hosts and validates the final destination
 
 ## Setup
 
@@ -67,8 +67,10 @@ Want to run this locally or contribute?
    npm install
    ```
 
-2. **Environment variables:**
-   The `.env` file contains Supabase connection details (already configured in the repo)
+2. **Configure short-link expansion (optional):**
+   Copy `.env.example` to `.env` and set your own `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. These values must belong to a Supabase project where the `expand-url` Edge Function is deployed. Never commit your real `.env` file.
+   
+   Full Instagram, Reddit, and TikTok URLs work without Supabase. Short links such as `vm.tiktok.com`, `vt.tiktok.com`, and `redd.it` need the Edge Function. Deploy it from the project root with `supabase functions deploy expand-url` after linking your Supabase project.
 
 3. **Start development server:**
    ```bash
