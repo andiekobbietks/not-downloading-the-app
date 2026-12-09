@@ -2,11 +2,12 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey, X-Supabase-Api-Version",
 };
 
-const ALLOWED_DOMAINS = new Set(["vm.tiktok.com", "vt.tiktok.com", "redd.it"]);
+const ALLOWED_DOMAINS = new Set(["vm.tiktok.com", "vt.tiktok.com", "redd.it", "www.redd.it"]);
+const ALLOWED_TIKTOK_SHORT_HOSTS = new Set(["tiktok.com", "www.tiktok.com"]);
 const ALLOWED_DESTINATION_DOMAINS = new Set([
   "instagram.com", "www.instagram.com",
   "tiktok.com", "www.tiktok.com",
@@ -78,7 +79,9 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    if (parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password || !ALLOWED_DOMAINS.has(parsedUrl.hostname)) {
+    const isTikTokShortPath = ALLOWED_TIKTOK_SHORT_HOSTS.has(parsedUrl.hostname) && /^\/t\//.test(parsedUrl.pathname);
+    const isAllowedShortHost = ALLOWED_DOMAINS.has(parsedUrl.hostname) || isTikTokShortPath;
+    if (parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password || (parsedUrl.port && parsedUrl.port !== "443") || !isAllowedShortHost) {
       return new Response(
         JSON.stringify({ 
           error: `Domain ${parsedUrl.hostname} is not supported. Only vm.tiktok.com, vt.tiktok.com, and redd.it are allowed.` 
