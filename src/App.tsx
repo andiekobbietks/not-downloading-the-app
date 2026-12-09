@@ -19,10 +19,6 @@ interface ExpandUrlResponse {
   expandedUrl: string;
 }
 
-interface ExpandUrlError {
-  error: string;
-}
-
 interface RecentUrl {
   input: string;
   output: string;
