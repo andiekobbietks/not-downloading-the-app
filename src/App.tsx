@@ -19,10 +19,6 @@ interface ExpandUrlResponse {
   expandedUrl: string;
 }
 
-interface ExpandUrlError {
-  error: string;
-}
-
 interface RecentUrl {
   input: string;
   output: string;
@@ -36,7 +32,18 @@ const MAX_RECENT_URLS = 5;
 function getRecentUrls(): RecentUrl[] {
   try {
     const stored = localStorage.getItem(RECENT_URLS_KEY);
-    return stored ? JSON.parse(stored) : [];
+    if (!stored) return [];
+    const parsed: unknown = JSON.parse(stored);
+    if (!Array.isArray(parsed)) return [];
+    return parsed.filter((item): item is RecentUrl =>
+      item !== null &&
+      typeof item === 'object' &&
+      typeof item.input === 'string' &&
+      typeof item.output === 'string' &&
+      ['Instagram', 'Reddit', 'TikTok'].includes(item.platform) &&
+      typeof item.timestamp === 'number' &&
+      (() => { try { new URL(item.output); return true; } catch { return false; } })()
+    ).slice(0, MAX_RECENT_URLS);
   } catch {
     return [];
   }
@@ -57,7 +64,8 @@ function saveRecentUrl(item: RecentUrl): void {
 
 function isShortLink(url: URL): boolean {
   const hostname = url.hostname.toLowerCase();
-  return hostname === 'vm.tiktok.com' || hostname === 'vt.tiktok.com' || hostname === 'redd.it';
+  return ['vm.tiktok.com', 'vt.tiktok.com', 'redd.it', 'www.redd.it'].includes(hostname) ||
+    (['tiktok.com', 'www.tiktok.com'].includes(hostname) && /^\/t\//.test(url.pathname));
 }
 
 function cleanTrackingParams(url: URL): { cleanedUrl: URL; trackersRemoved: number } {
@@ -96,6 +104,10 @@ function cleanTrackingParams(url: URL): { cleanedUrl: URL; trackersRemoved: numb
 }
 
 async function expandShortUrl(url: string): Promise<{ success: boolean; expandedUrl?: string; error?: string }> {
+  if (!supabase) {
+    return { success: false, error: 'Short-link expansion is temporarily unavailable because the link service is not configured. Paste the full Instagram, Reddit, or TikTok URL instead.' };
+  }
+
   try {
     const { data, error } = await supabase.functions.invoke<ExpandUrlResponse>('expand-url', {
       body: { url }
@@ -130,34 +142,24 @@ async function expandShortUrl(url: string): Promise<{ success: boolean; expanded
 function detectPlatform(url: URL): Platform | null {
   const hostname = url.hostname.toLowerCase();
 
-  if (hostname === 'instagram.com' || hostname === 'www.instagram.com') {
-    return 'Instagram';
-  }
-
-  if (hostname === 'reddit.com' || hostname === 'www.reddit.com' || hostname === 'old.reddit.com') {
-    return 'Reddit';
-  }
-
-  if (hostname === 'tiktok.com' || hostname === 'www.tiktok.com') {
-    return 'TikTok';
-  }
+  if (['instagram.com', 'www.instagram.com', 'm.instagram.com'].includes(hostname)) return 'Instagram';
+  if (['reddit.com', 'www.reddit.com', 'old.reddit.com', 'new.reddit.com', 'np.reddit.com'].includes(hostname)) return 'Reddit';
+  if (['tiktok.com', 'www.tiktok.com', 'm.tiktok.com'].includes(hostname)) return 'TikTok';
 
   return null;
 }
 
 function rewriteInstagramUrl(url: URL): URL {
   const pathname = url.pathname;
-  const reelMatch = pathname.match(/\/reels?\/([a-zA-Z0-9_-]+)/);
+  const contentMatch = pathname.match(/^\/(reel|reels|p|tv)\/([a-zA-Z0-9_-]+)\/?/);
 
-  if (reelMatch && reelMatch[1]) {
-    const reelId = reelMatch[1];
-    const rewrittenUrl = new URL(`https://www.instagram.com/reels/${reelId}/`);
-    return rewrittenUrl;
+  if (contentMatch) {
+    const contentType = contentMatch[1] === 'reels' ? 'reel' : contentMatch[1];
+    return new URL(`https://www.instagram.com/${contentType}/${contentMatch[2]}/`);
   }
 
-  return url;
+  return new URL(`https://www.instagram.com${pathname}`);
 }
-
 function rewriteRedditUrl(url: URL): URL {
   const pathname = url.pathname;
   const rewrittenUrl = new URL(`https://old.reddit.com${pathname}`);
@@ -325,14 +327,16 @@ function App() {
 
     try {
       // Add 5-second timeout for slow/hanging requests
+      let timeoutId: ReturnType<typeof setTimeout> | undefined;
       const timeoutPromise = new Promise<ValidationResult>((_, reject) => {
-        setTimeout(() => reject(new Error('Request timed out. Please try again.')), 5000);
+        timeoutId = setTimeout(() => reject(new Error('The link service took too long to respond. Please try again, or paste the full link instead.')), 12000);
       });
 
       const result = await Promise.race([
         validateAndNormalizeUrl(urlToProcess),
         timeoutPromise
       ]);
+      if (timeoutId) clearTimeout(timeoutId);
 
       if (result.success && result.url && result.platform) {
         setNormalizedUrl(result.url);
@@ -371,9 +375,9 @@ function App() {
 
     if (urlParam) {
       try {
-        const decodedUrl = decodeURIComponent(urlParam);
-        setLinkInput(decodedUrl);
-        processUrl(decodedUrl);
+        // URLSearchParams has already decoded the query value.
+        setLinkInput(urlParam);
+        processUrl(urlParam);
       } catch (error) {
         setError('Could not process URL from link. Please paste a link directly.');
       }

@@ -19,7 +19,7 @@ Social media platforms increasingly force users to download their apps to view c
 
 ## Try It Out
 
-Visit [not-installing-that.com](https://not-installing-that.com) (or wherever this is deployed) and paste any Instagram, Reddit, or TikTok link.
+Visit [not-installing-that.com](https://notinstallingthat.com) () and paste any Instagram, Reddit, or TikTok link.
 
 ## iOS Shortcut
 
@@ -56,7 +56,7 @@ This project showcases a modern, privacy-focused web architecture:
 - **Local storage only**: Recent links are stored in your browser's localStorage
 - **No tracking**: Zero analytics, cookies, or user tracking
 - **No data collection**: We don't store, log, or analyze your links
-- **Secure edge functions**: Short link expansion uses whitelisted domains only
+- **Secure edge functions**: Short-link expansion accepts a restricted set of short-link hosts and validates the final destination
 
 ## Setup
 
@@ -67,8 +67,10 @@ Want to run this locally or contribute?
    npm install
    ```
 
-2. **Environment variables:**
-   The `.env` file contains Supabase connection details (already configured in the repo)
+2. **Configure short-link expansion (optional):**
+   Copy `.env.example` to `.env` and set your own `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY`. These values must belong to a Supabase project where the `expand-url` Edge Function is deployed. Never commit your real `.env` file.
+   
+   Full Instagram, Reddit, and TikTok URLs work without Supabase. Short links such as `vm.tiktok.com`, `vt.tiktok.com`, and `redd.it` need the Edge Function. Deploy it from the project root with `supabase functions deploy expand-url` after linking your Supabase project.
 
 3. **Start development server:**
    ```bash
@@ -111,10 +113,10 @@ User Input → Frontend (React)
 This is an open-source project and contributions are welcome!
 
 ### Found a Bug?
-[Report it on GitHub Issues](https://github.com/deonna/not-downloading-the-app/issues)
+[Report it on GitHub Issues](https://github.com/andiekobbietks/not-downloading-the-app/issues)
 
 ### Want to Add a Platform?
-[Request it here](https://github.com/deonna/not-downloading-the-app/issues/new) or submit a pull request!
+[Request it here](https://github.com/andiekobbietks/not-downloading-the-app/issues/new) or submit a pull request!
 
 ### How to Contribute
 1. Fork the repository
@@ -126,7 +128,7 @@ This is an open-source project and contributions are welcome!
 ## Feedback & Support
 
 - **Questions?** Check out the [FAQ page](https://not-installing-that.com/faq) or open an issue
-- **Feature requests?** [Let us know](https://github.com/deonna/not-downloading-the-app/issues/new)
+- **Feature requests?** [Let us know](https://github.com/andiekobbietks/not-downloading-the-app/issues/new)
 - **Found this useful?** Star the repo on GitHub!
 
 ## License

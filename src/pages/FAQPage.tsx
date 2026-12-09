@@ -75,7 +75,7 @@ export function FAQPage() {
                 (spoiler: not much, just URL manipulation).
               </p>
               <a
-                href="https://github.com/deonna/not-downloading-the-app"
+                href="https://github.com/andiekobbietks/not-downloading-the-app"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white font-bold uppercase text-sm tracking-wide hover:bg-[#FF2B51] transition-colors border-2 border-black"
@@ -145,7 +145,7 @@ export function FAQPage() {
                   </p>
                   <div className="flex flex-wrap gap-3">
                     <a
-                      href="https://github.com/deonna/not-downloading-the-app/issues"
+                      href="https://github.com/andiekobbietks/not-downloading-the-app/issues"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 bg-black text-white font-bold uppercase text-sm tracking-wide hover:bg-[#FF2B51] transition-colors border-2 border-black"
@@ -154,7 +154,7 @@ export function FAQPage() {
                       Report Bug
                     </a>
                     <a
-                      href="https://github.com/deonna/not-downloading-the-app/issues/new"
+                      href="https://github.com/andiekobbietks/not-downloading-the-app/issues/new"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 px-4 py-2 bg-white text-black font-bold uppercase text-sm tracking-wide hover:bg-[#FF2B51] hover:text-white transition-colors border-2 border-black"

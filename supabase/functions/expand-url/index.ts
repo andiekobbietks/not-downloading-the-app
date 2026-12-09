@@ -2,14 +2,16 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey, X-Supabase-Api-Version",
 };
 
-const ALLOWED_DOMAINS = new Set([
-  "vm.tiktok.com",
-  "vt.tiktok.com",
-  "redd.it"
+const ALLOWED_DOMAINS = new Set(["vm.tiktok.com", "vt.tiktok.com", "redd.it", "www.redd.it"]);
+const ALLOWED_TIKTOK_SHORT_HOSTS = new Set(["tiktok.com", "www.tiktok.com"]);
+const ALLOWED_DESTINATION_DOMAINS = new Set([
+  "instagram.com", "www.instagram.com",
+  "tiktok.com", "www.tiktok.com",
+  "reddit.com", "www.reddit.com", "old.reddit.com"
 ]);
 
 interface ExpandUrlRequest {
@@ -77,7 +79,9 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    if (!ALLOWED_DOMAINS.has(parsedUrl.hostname)) {
+    const isTikTokShortPath = ALLOWED_TIKTOK_SHORT_HOSTS.has(parsedUrl.hostname) && /^\/t\//.test(parsedUrl.pathname);
+    const isAllowedShortHost = ALLOWED_DOMAINS.has(parsedUrl.hostname) || isTikTokShortPath;
+    if (parsedUrl.protocol !== "https:" || parsedUrl.username || parsedUrl.password || (parsedUrl.port && parsedUrl.port !== "443") || !isAllowedShortHost) {
       return new Response(
         JSON.stringify({ 
           error: `Domain ${parsedUrl.hostname} is not supported. Only vm.tiktok.com, vt.tiktok.com, and redd.it are allowed.` 
@@ -93,7 +97,7 @@ Deno.serve(async (req: Request) => {
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 3000);
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
 
     try {
       const response = await fetch(url, {
@@ -104,11 +108,22 @@ Deno.serve(async (req: Request) => {
 
       clearTimeout(timeoutId);
 
-      const expandedUrl = response.url;
+      if (!response.ok) {
+        return new Response(JSON.stringify({ error: `The short-link provider returned HTTP ${response.status}` }), {
+          status: 502,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
 
-      const data: ExpandUrlResponse = {
-        expandedUrl,
-      };
+      const expanded = new URL(response.url);
+      if (expanded.protocol !== "https:" || !ALLOWED_DESTINATION_DOMAINS.has(expanded.hostname)) {
+        return new Response(JSON.stringify({ error: "The short link did not resolve to a supported social platform." }), {
+          status: 422,
+          headers: { ...corsHeaders, "Content-Type": "application/json" },
+        });
+      }
+
+      const data: ExpandUrlResponse = { expandedUrl: expanded.href };
 
       return new Response(
         JSON.stringify(data),
